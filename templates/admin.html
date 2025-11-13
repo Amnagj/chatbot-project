@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Chatbot AI</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            min-height: 100vh;
+        }
+
+        .nav-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .nav-logo {
+            font-size: 24px;
+            font-weight: 700;
+            color: white;
+            letter-spacing: -1px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+        }
+
+        .nav-link {
+            color: white;
+            text-decoration: none;
+            padding: 8px 20px;
+            border-radius: 20px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .nav-link:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .nav-link.active {
+            background: white;
+            color: #667eea;
+        }
+
+        .admin-container {
+            display: flex;
+            min-height: 100vh;
+            padding-top: 70px;
+        }
+
+        .sidebar {
+            width: 280px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            padding: 30px 20px;
+            box-shadow: 2px 0 20px rgba(0, 0, 0, 0.1);
+            position: fixed;
+            left: 0;
+            top: 70px;
+            bottom: 0;
+            overflow-y: auto;
+        }
+
+        .sidebar-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .stats-sidebar {
+            margin-bottom: 30px;
+        }
+
+        .stat-item {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .stat-value {
+            font-size: 36px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            opacity: 0.95;
+        }
+
+        .quick-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .main-content {
+            margin-left: 280px;
+            flex: 1;
+            padding: 30px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .page-header {
+            margin-bottom: 30px;
+        }
+
+        .page-title {
+            color: white;
+            font-size: 36px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            letter-spacing: -1px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .page-subtitle {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 16px;
+        }
+
+        .notification {
+            padding: 18px 24px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            display: none;
+            align-items: center;
+            gap: 12px;
+            font-weight: 500;
+            animation: slideDown 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .notification.success {
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+            color: white;
+        }
+
+        .notification.error {
+            background: linear-gradient(135deg, #f56565 0%, #e53e3e 100%);
+            color: white;
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-bottom: 25px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.25);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .card-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .card-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #2d3748;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #4a5568;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        input[type="text"],
+        textarea {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 15px;
+            font-family: inherit;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        input[type="text"]:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        button {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:hover {
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(72, 187, 120, 0.4);
+        }
+
+        .btn-success:hover {
+            box-shadow: 0 6px 20px rgba(72, 187, 120, 0.6);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #f56565 0%, #e53e3e 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(245, 101, 101, 0.4);
+        }
+
+        .btn-danger:hover {
+            box-shadow: 0 6px 20px rgba(245, 101, 101, 0.6);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #a0aec0 0%, #718096 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(160, 174, 192, 0.4);
+        }
+
+        .btn-secondary:hover {
+            box-shadow: 0 6px 20px rgba(160, 174, 192, 0.6);
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .knowledge-list {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        .list-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .list-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #2d3748;
+        }
+
+        .search-box {
+            position: relative;
+            width: 300px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 10px 40px 10px 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 14px;
+        }
+
+        .search-icon {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #a0aec0;
+        }
+
+        .data-grid {
+            display: grid;
+            gap: 15px;
+            max-height: 600px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        .data-item {
+            background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+            padding: 20px;
+            border-radius: 15px;
+            border-left: 4px solid #667eea;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .data-item:hover {
+            transform: translateX(8px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            border-left-color: #764ba2;
+        }
+
+        .data-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 12px;
+        }
+
+        .data-question {
+            font-weight: 700;
+            color: #2d3748;
+            font-size: 16px;
+            flex: 1;
+            line-height: 1.4;
+        }
+
+        .data-badge {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+
+        .data-response {
+            color: #4a5568;
+            margin-bottom: 15px;
+            line-height: 1.6;
+            font-size: 14px;
+        }
+
+        .data-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .data-actions button {
+            padding: 8px 16px;
+            font-size: 13px;
+            width: auto;
+        }
+
+        .data-grid::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .data-grid::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        .data-grid::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 10px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #a0aec0;
+        }
+
+        .empty-state-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .empty-state-text {
+            font-size: 18px;
+            font-weight: 500;
+        }
+
+        @media (max-width: 1024px) {
+            .sidebar {
+                display: none;
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .search-box {
+                width: 100%;
+                margin-top: 15px;
+            }
+
+            .list-header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .nav-bar {
+                padding: 12px 20px;
+            }
+
+            .page-title {
+                font-size: 28px;
+            }
+
+            .main-content {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="nav-bar">
+        <div class="nav-logo">ChatBot AI</div>
+        <div class="nav-links">
+            <a href="/" class="nav-link">Chat</a>
+            <a href="/admin" class="nav-link active">Admin</a>
+        </div>
+    </nav>
+
+    <div class="admin-container">
+        <aside class="sidebar">
+            <div class="sidebar-title">Tableau de Bord</div>
+            
+            <div class="stats-sidebar">
+                <div class="stat-item">
+                    <div class="stat-value" id="sidebar-count">0</div>
+                    <div class="stat-label">Connaissances Total</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="sidebar-status">✗</div>
+                    <div class="stat-label">Statut du Modèle</div>
+                </div>
+            </div>
+
+            <div class="sidebar-title">Actions Rapides</div>
+            <div class="quick-actions">
+                <button id="sidebar-train" class="btn-success">🚀 Entraîner</button>
+                <button id="sidebar-refresh" class="btn-secondary">🔄 Actualiser</button>
+                <button id="sidebar-clear" class="btn-danger">🗑️ Tout Supprimer</button>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <div class="page-header">
+                <h1 class="page-title">Panneau d'Administration</h1>
+                <p class="page-subtitle">Gérez votre base de connaissances et entraînez votre chatbot</p>
+            </div>
+
+            <div id="notification" class="notification"></div>
+
+            <div class="content-grid">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon">➕</div>
+                        <div class="card-title">Nouvelle Connaissance</div>
+                    </div>
+                    <form id="add-form">
+                        <div class="form-group">
+                            <label for="question">Question</label>
+                            <input type="text" id="question" required placeholder="Quelle est ta fonction?">
+                        </div>
+                        <div class="form-group">
+                            <label for="response">Réponse</label>
+                            <textarea id="response" required placeholder="Je suis un assistant virtuel conçu pour..."></textarea>
+                        </div>
+                        <button type="submit" class="btn-primary">Ajouter la Connaissance</button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon">⚙️</div>
+                        <div class="card-title">Gestion du Modèle</div>
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 15px;">
+                        <button id="train-button" class="btn-success">🚀 Entraîner le Modèle</button>
+                        <button id="refresh-button" class="btn-secondary">🔄 Actualiser les Données</button>
+                        <button id="clear-all-button" class="btn-danger">🗑️ Supprimer Tout</button>
+                    </div>
+                    <div style="margin-top: 20px; padding: 15px; background: #f7fafc; border-radius: 10px;">
+                        <div style="font-size: 13px; color: #4a5568; margin-bottom: 5px;"><strong>Total:</strong> <span id="inline-count">0</span> connaissances</div>
+                        <div style="font-size: 13px; color: #4a5568;"><strong>Statut:</strong> <span id="inline-status">Non entraîné</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="knowledge-list">
+                <div class="list-header">
+                    <h2 class="list-title">Base de Connaissances</h2>
+                    <div class="search-box">
+                        <input type="text" id="search-input" placeholder="Rechercher...">
+                        <span class="search-icon">🔍</span>
+                    </div>
+                </div>
+                <div class="data-grid" id="data-list">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📚</div>
+                        <div class="empty-state-text">Chargement...</div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const notification = document.getElementById('notification');
+        const addForm = document.getElementById('add-form');
+        const dataList = document.getElementById('data-list');
+        const searchInput = document.getElementById('search-input');
+        
+        let allData = [];
+
+        function showNotification(message, type) {
+            notification.textContent = message;
+            notification.className = `notification ${type}`;
+            notification.style.display = 'flex';
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 4000);
+        }
+
+        function updateStats(data) {
+            const count = data.total;
+            const status = data.model_trained ? '✓' : '✗';
+            const statusText = data.model_trained ? 'Entraîné' : 'Non entraîné';
+            
+            document.getElementById('sidebar-count').textContent = count;
+            document.getElementById('sidebar-status').textContent = status;
+            document.getElementById('inline-count').textContent = count;
+            document.getElementById('inline-status').textContent = statusText;
+            document.getElementById('inline-status').style.color = data.model_trained ? '#38a169' : '#e53e3e';
+        }
+
+        function renderData(items) {
+            if (items.length === 0) {
+                dataList.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📭</div>
+                        <div class="empty-state-text">Aucune connaissance trouvée</div>
+                    </div>
+                `;
+                return;
+            }
+            
+            dataList.innerHTML = '';
+            items.forEach((item, index) => {
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'data-item';
+                itemDiv.innerHTML = `
+                    <div class="data-header">
+                        <div class="data-question">Q: ${item.question}</div>
+                        <div class="data-badge">#${index + 1}</div>
+                    </div>
+                    <div class="data-response">R: ${item.reponse}</div>
+                    <div class="data-actions">
+                        <button onclick="deleteItem('${item.id}')" class="btn-danger">Supprimer</button>
+                    </div>
+                `;
+                dataList.appendChild(itemDiv);
+            });
+        }
+
+        async function loadData() {
+            try {
+                const response = await fetch('/admin/data');
+                const data = await response.json();
+                
+                allData = data.items;
+                updateStats(data);
+                renderData(allData);
+            } catch (error) {
+                showNotification('Erreur lors du chargement', 'error');
+            }
+        }
+
+        searchInput.addEventListener('input', (e) => {
+            const search = e.target.value.toLowerCase();
+            const filtered = allData.filter(item => 
+                item.question.toLowerCase().includes(search) || 
+                item.reponse.toLowerCase().includes(search)
+            );
+            renderData(filtered);
+        });
+
+        async function deleteItem(id) {
+            if (!confirm('Supprimer cette entrée?')) return;
+            
+            try {
+                const response = await fetch('/admin/delete', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id: id })
+                });
+                
+                const result = await response.json();
+                if (result.success) {
+                    showNotification('✓ Entrée supprimée', 'success');
+                    loadData();
+                } else {
+                    showNotification('✗ Erreur lors de la suppression', 'error');
+                }
+            } catch (error) {
+                showNotification('✗ Erreur lors de la suppression', 'error');
+            }
+        }
+
+        addForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const question = document.getElementById('question').value;
+            const response = document.getElementById('response').value;
+            
+            try {
+                const res = await fetch('/admin/add', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ question, reponse: response })
+                });
+                
+                const result = await res.json();
+                if (result.success) {
+                    showNotification('✓ Connaissance ajoutée avec succès!', 'success');
+                    document.getElementById('question').value = '';
+                    document.getElementById('response').value = '';
+                    loadData();
+                } else {
+                    showNotification('✗ Erreur lors de l\'ajout', 'error');
+                }
+            } catch (error) {
+                showNotification('✗ Erreur lors de l\'ajout', 'error');
+            }
+        });
+
+        async function trainModel() {
+            const buttons = [document.getElementById('train-button'), document.getElementById('sidebar-train')];
+            buttons.forEach(btn => {
+                btn.disabled = true;
+                btn.textContent = '⏳ Entraînement...';
+            });
+            
+            try {
+                const response = await fetch('/admin/train', { method: 'POST' });
+                const result = await response.json();
+                
+                if (result.success) {
+                    showNotification('✓ Modèle entraîné avec succès!', 'success');
+                    loadData();
+                } else {
+                    showNotification('✗ Erreur lors de l\'entraînement', 'error');
+                }
+            } catch (error) {
+                showNotification('✗ Erreur lors de l\'entraînement', 'error');
+            } finally {
+                buttons.forEach(btn => {
+                    btn.disabled = false;
+                    btn.textContent = '🚀 Entraîner le Modèle';
+                });
+            }
+        }
+
+        async function clearAll() {
+            if (!confirm('⚠️ Supprimer TOUTES les données?')) return;
+            
+            try {
+                const response = await fetch('/admin/clear', { method: 'POST' });
+                const result = await response.json();
+                
+                if (result.success) {
+                    showNotification('✓ Toutes les données supprimées', 'success');
+                    loadData();
+                } else {
+                    showNotification('✗ Erreur', 'error');
+                }
+            } catch (error) {
+                showNotification('✗ Erreur', 'error');
+            }
+        }
+
+        document.getElementById('train-button').addEventListener('click', trainModel);
+        document.getElementById('sidebar-train').addEventListener('click', trainModel);
+        document.getElementById('refresh-button').addEventListener('click', loadData);
+        document.getElementById('sidebar-refresh').addEventListener('click', loadData);
+        document.getElementById('clear-all-button').addEventListener('click', clearAll);
+        document.getElementById('sidebar-clear').addEventListener('click', clearAll);
+
+        loadData();
+    </script>
+</body>
+</html>
